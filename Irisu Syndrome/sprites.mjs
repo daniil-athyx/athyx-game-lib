@@ -46,23 +46,40 @@ export class SpriteBank {
       const manifest = await fetch(`${this.base}/manifest.json`).then(r => r.json());
       const names = Object.keys(manifest.img);
       let done = 0;
-      await Promise.all(names.map(name => new Promise(resolve => {
-        const image = new Image();
-        image.onload = () => {
-          this.sizes.set(name, {w: image.naturalWidth, h: image.naturalHeight});
-          this.images.set(name, BLACK_KEYED.test(name) ?
-            keyBlackPixels(image, THRESHOLD_KEYED.test(name) ? 100 : 0) : image);
-          done += 1;
-          onProgress?.(done, names.length);
-          resolve();
+      let idx = 0;
+      const loadOne = (name) => new Promise(resolve => {
+        let tries = 0;
+        const attempt = () => {
+          const image = new Image();
+          image.crossOrigin = "anonymous";
+          image.onload = () => {
+            this.sizes.set(name, {w: image.naturalWidth, h: image.naturalHeight});
+            this.images.set(name, BLACK_KEYED.test(name) ?
+              keyBlackPixels(image, THRESHOLD_KEYED.test(name) ? 100 : 0) : image);
+            done += 1;
+            onProgress?.(done, names.length);
+            resolve();
+          };
+          image.onerror = () => {
+            if (++tries < 3) {
+              setTimeout(attempt, 400 * tries);
+              return;
+            }
+            done += 1;
+            onProgress?.(done, names.length);
+            resolve();
+          };
+          image.src = `${this.base}/img/${name}.png`;
         };
-        image.onerror = () => {
-          done += 1;
-          onProgress?.(done, names.length);
-          resolve();
-        };
-        image.src = `${this.base}/img/${name}.png`;
-      })));
+        attempt();
+      });
+      const workers = Array.from({length: 8}, async () => {
+        while (idx < names.length) {
+          const name = names[idx++];
+          await loadOne(name);
+        }
+      });
+      await Promise.all(workers);
       return this;
     })();
     return this.ready;
