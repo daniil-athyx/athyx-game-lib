@@ -1,63 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta charset="utf-8">
   <title>Tetris</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="game-layout">
-    <div class="side-col">
-      <div class="panel">
-        <div class="panel-label">Hold</div>
-        <canvas id="holdCanvas" width="112" height="72"></canvas>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Score</div>
-        <div class="stat-val" id="scoreVal">0</div>
-        <div class="stat-sub">Best: <span id="bestVal">0</span></div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Level</div>
-        <div class="stat-val" id="levelVal">1</div>
-        <div class="stat-sub">Lines: <span id="linesVal">0</span></div>
-      </div>
-      <div class="btn-row">
-        <button class="ui-btn" id="pauseBtn" type="button">Pause</button>
-        <button class="ui-btn" id="muteBtn" type="button">Sound: On</button>
-      </div>
-    </div>
+<canvas id="bg"></canvas>
+<div id="content">
 
-    <div class="board-shell">
-      <canvas id="boardCanvas"></canvas>
-      <div class="callout" id="callout"></div>
-      <div class="overlay" id="overlay">
-        <div class="overlay-title" id="overlayTitle">TETRIS</div>
-        <div class="overlay-sub" id="overlaySub">SRS Rotation • 7-Bag • Hold &amp; Ghost Piece</div>
-        <button class="play-btn" id="playBtn" type="button">PLAY</button>
-      </div>
-    </div>
+  <!-- Canvases -->
+  <div id="d">
+    <h3>Hold</h3>
 
-    <div class="side-col">
-      <div class="panel">
-        <div class="panel-label">Next</div>
-        <canvas id="nextCanvas" width="112" height="264"></canvas>
-      </div>
-      <div class="panel controls-panel">
-        <div class="panel-label">Controls</div>
-        <div class="controls-list">
-          <div class="ctrl-row"><span>Move</span><span class="kbd">&larr; &rarr;</span></div>
-          <div class="ctrl-row"><span>Rotate</span><span class="kbd">&uarr; / Z</span></div>
-          <div class="ctrl-row"><span>Soft Drop</span><span class="kbd">&darr;</span></div>
-          <div class="ctrl-row"><span>Hard Drop</span><span class="kbd">Space</span></div>
-          <div class="ctrl-row"><span>Hold</span><span class="kbd">C / Shift</span></div>
-          <div class="ctrl-row"><span>Pause</span><span class="kbd">P</span></div>
-          <div class="ctrl-row"><span>Restart</span><span class="kbd">R</span></div>
-        </div>
-      </div>
+    <div id="a">
+      <canvas id="hold"></canvas>
     </div>
+    <ul id="replay" style="display:none">
+      <li><a onclick="replay(-1)">prev</a></li>
+      <li><a onclick="replay()">Play/Pause</a></li>
+      <li><a onclick="replay(1)">next</a></li>
+    </ul>
+
+    <table id="stats">
+      <tr><td id="line">0</td><th>Line</th></tr>
+      <tr><td id="piece">0</td><th>Piece</th></tr>
+      <tr><th id="time">00:00.00</th></tr>
+    </table>
   </div>
-  <script src="tetris.js"></script>
+
+  <div id="b">
+    <canvas id="bgStack"></canvas>
+    <canvas id="stack"></canvas>
+    <canvas id="active"></canvas>
+
+    <p id="msg"></p>
+
+    <nav class="menu on">
+      <h1>Tetris</h1>
+      <ul>
+        <li><a onclick="init(0)">Play Sprint</a></li>
+        <li><a onclick="init(3)">Play Dig Race</a></li>
+        <li><a onclick="menu(2)"><i></i>Controls</a></li>
+        <li><a onclick="menu(1)"><i class="icon-cog"></i>Settings</a></li>
+      </ul>
+    </nav>
+
+    <div class="menu">
+      <h2>Settings</h2>
+      <div id="settings">
+      </div>
+      <div style="clear:both"><a class="button" onclick="menu(0)">Done</a></div>
+    </div>
+
+    <div class="menu">
+      <h2>Controls</h2>
+      <p>Click on the control you want to change, then press any key.</p>
+      <table id="controls">
+        <tr><th>Move Left:</th><td id="moveLeft">&#8592;</td></tr>
+        <tr><th>Move Right:</th><td id="moveRight">&#8594;</td></tr>
+        <tr><th>Move Down:</th><td id="moveDown">&#8595;</td></tr>
+        <tr><th>Hard Drop:</th><td id="hardDrop">Space</td></tr>
+        <tr><th>Hold:</th><td id="holdPiece">C</td></tr>
+        <tr><th>Spin Right:</th><td id="rotRight">X</td></tr>
+        <tr><th>Spin Left:</th><td id="rotLeft">Z</td></tr>
+        <tr><th>Spin 180:</th><td id="rot180">Shift</td></tr>
+        <tr><th>Retry:</th><td id="retry">R</td></tr>
+        <tr><th>Pause:</th><td id="pause">Esc</td></tr>
+      </table>
+      <div style="clear:both"><a class="button" onclick="menu(0)">Done</a></div>
+    </div>
+
+    <nav id="go" class="menu">
+      <ul>
+        <li><a onclick="init(gametype)">Retry</a></li>
+        <li><a onclick="init('replay')">Watch Replay</a></li>
+        <li><a onclick="menu(0)">Main Menu</a></li>
+      </ul>
+    </nav>
+
+    <nav id="pause" class="menu">
+      <ul>
+        <li><a onclick="unpause()">Return</a></li>
+        <li><a onclick="init(gametype)">Retry</a></li>
+        <li><a onclick="menu(0)">Main Menu</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div id="c">
+    <h3>Next</h3>
+    <canvas id="preview"></canvas>
+  </div>
+
+</div>
+
+<canvas id="sprite"></canvas>
+<script src="tetris.js"></script>
+<script src="piece.js"></script>
+<script src="stack.js"></script>
+<script src="hold.js"></script>
+<script src="preview.js"></script>
+<script src="menu.js"></script>
+<script src="bg.js"></script>
 </body>
 </html>
