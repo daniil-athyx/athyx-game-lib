@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Tetris</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-layout">
+    <div class="side-col">
+      <div class="panel">
+        <div class="panel-label">Hold</div>
+        <canvas id="holdCanvas" width="112" height="72"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Score</div>
+        <div class="stat-val" id="scoreVal">0</div>
+        <div class="stat-sub">Best: <span id="bestVal">0</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Level</div>
+        <div class="stat-val" id="levelVal">1</div>
+        <div class="stat-sub">Lines: <span id="linesVal">0</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="ui-btn" id="pauseBtn" type="button">Pause</button>
+        <button class="ui-btn" id="muteBtn" type="button">Sound: On</button>
+      </div>
+    </div>
+
+    <div class="board-shell">
+      <canvas id="boardCanvas"></canvas>
+      <div class="callout" id="callout"></div>
+      <div class="overlay" id="overlay">
+        <div class="overlay-title" id="overlayTitle">TETRIS</div>
+        <div class="overlay-sub" id="overlaySub">SRS Rotation • 7-Bag • Hold &amp; Ghost Piece</div>
+        <button class="play-btn" id="playBtn" type="button">PLAY</button>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="panel">
+        <div class="panel-label">Next</div>
+        <canvas id="nextCanvas" width="112" height="264"></canvas>
+      </div>
+      <div class="panel controls-panel">
+        <div class="panel-label">Controls</div>
+        <div class="controls-list">
+          <div class="ctrl-row"><span>Move</span><span class="kbd">&larr; &rarr;</span></div>
+          <div class="ctrl-row"><span>Rotate</span><span class="kbd">&uarr; / Z</span></div>
+          <div class="ctrl-row"><span>Soft Drop</span><span class="kbd">&darr;</span></div>
+          <div class="ctrl-row"><span>Hard Drop</span><span class="kbd">Space</span></div>
+          <div class="ctrl-row"><span>Hold</span><span class="kbd">C / Shift</span></div>
+          <div class="ctrl-row"><span>Pause</span><span class="kbd">P</span></div>
+          <div class="ctrl-row"><span>Restart</span><span class="kbd">R</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="tetris.js"></script>
+</body>
+</html>
